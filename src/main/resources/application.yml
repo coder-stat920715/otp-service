@@ -1,0 +1,50 @@
+spring:
+  application.name: otp-service
+  threads.virtual.enabled: true
+  mvc:
+    problemdetails.enabled: true
+    apiversion:
+      use.header: X-API-VERSION
+      supported: "1"
+      default: "1"
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: 0   # the expiry listener subscribes to __keyevent@0__
+      timeout: 2s
+      connect-timeout: 1s
+      ssl.enabled: ${REDIS_SSL:false}
+  http:
+    clients:
+      connect-timeout: 2s
+      read-timeout: 3s
+  security:
+    user:
+      name: ${OPS_USER:ops}
+      password: ${OPS_PASSWORD}
+      roles: OPS
+
+otp:
+  pepper: ${OTP_HMAC_PEPPER}
+  length: 6
+  ttl: 300s
+  cooldown: 60s
+  max-attempts: 5
+  lockout: 900s
+  id-limit: 5
+  id-window: 1h
+  ip-limit: 20
+  ip-window: 15m
+  idempotency-ttl: 10m
+  trusted-proxies: ${OTP_TRUSTED_PROXIES:}
+  sms-webhook-url: ${SMS_WEBHOOK_URL:}
+  email-webhook-url: ${EMAIL_WEBHOOK_URL:}
+
+management:
+  endpoints.web.exposure.include: health,info,metrics
+  endpoint.health:
+    probes.enabled: true
+    group:
+      readiness.include: readinessState,redis

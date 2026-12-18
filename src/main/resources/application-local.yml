@@ -1,0 +1,5 @@
+# LOCAL ONLY. OTPs are printed to the console. Never enable in a shared environment.
+spring:
+  security.user.password: ${OPS_PASSWORD:local-ops}
+otp:
+  pepper: ${OTP_HMAC_PEPPER:local-only-pepper-change-me-0123456789abcdef}

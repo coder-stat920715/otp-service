@@ -1,0 +1,28 @@
+services:
+  redis:
+    image: redis:7-alpine
+    # appendonly: lockouts and rate limits survive restarts.
+    # noeviction: under memory pressure writes fail (503) instead of silently dropping lock keys.
+    #             volatile-ttl would evict them, because every key here has a TTL.
+    # Ex: publish key-expiry notifications for EXPIRED events.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb",
+              "--maxmemory-policy", "noeviction", "--notify-keyspace-events", "Ex",
+              "--requirepass", "${REDIS_PASSWORD:-local-redis}"]
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: ["redis-data:/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a '${REDIS_PASSWORD:-local-redis}' ping | grep PONG"]
+      interval: 5s
+      retries: 10
+  app:
+    profiles: ["app"]
+    build: .
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-local-redis}
+    depends_on:
+      redis: {condition: service_healthy}
+volumes:
+  redis-data:
